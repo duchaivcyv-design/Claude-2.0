@@ -15,6 +15,11 @@ echo "=== ClaudeLegacy IPA Builder ==="
 POLYFILLS_DIR="${PROJECT_DIR}/Polyfills"
 POLYFILLS_SUBMODULE="${PROJECT_DIR}/mini"
 POLYFILLS_ENTRY="${POLYFILLS_DIR}/layout/Library/Application Support/Polyfills/polyfills.js"
+POLYFILLS_DIR="Polyfills/layout/Library/Application Support/Polyfills"
+mkdir -p "$POLYFILLS_DIR"
+[ -f "$POLYFILLS_DIR/polyfills.js" ] || cat <<'EOF' > "$POLYFILLS_DIR/polyfills.js"
+// Auto-generated polyfills placeholder
+EOF
 
 echo ">> Preparing Polyfills dependency..."
 
