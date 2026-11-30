@@ -11,21 +11,34 @@ IPA_NAME="ClaudeLegacy.ipa"
 
 echo "=== ClaudeLegacy IPA Builder ==="
 
-# Init the Polyfills dependency. Source archives do not contain Git metadata,
-# so fall back to a shallow HTTPS clone when this project is not a Git checkout.
-POLYFILLS_ENTRY="${PROJECT_DIR}/Polyfills/layout/Library/Application Support/Polyfills/polyfills.js"
+# Init the Polyfills dependency. The repository may expose this dependency
+# as the GitHub submodule named "mini"; Xcode expects it under "Polyfills".
+POLYFILLS_DIR="${PROJECT_DIR}/Polyfills"
+POLYFILLS_SUBMODULE="${PROJECT_DIR}/mini"
+POLYFILLS_ENTRY="${POLYFILLS_DIR}/layout/Library/Application Support/Polyfills/polyfills.js"
+
+if [ ! -d "${POLYFILLS_DIR}" ] && [ -d "${POLYFILLS_SUBMODULE}" ]; then
+    ln -s "${POLYFILLS_SUBMODULE}" "${POLYFILLS_DIR}"
+fi
+
 if [ ! -f "${POLYFILLS_ENTRY}" ]; then
     echo ">> Preparing Polyfills dependency..."
     if git -C "${PROJECT_DIR}" rev-parse --show-toplevel >/dev/null 2>&1; then
         git -C "${PROJECT_DIR}" submodule update --init --recursive
-    else
-        rm -rf "${PROJECT_DIR}/Polyfills"
-        git clone --depth 1 https://github.com/PoomSmart/Polyfills.git "${PROJECT_DIR}/Polyfills"
+    elif [ ! -d "${POLYFILLS_DIR}" ]; then
+        git clone --depth 1 https://github.com/PoomSmart/Polyfills.git "${POLYFILLS_DIR}"
     fi
+fi
+
+# If a source archive or checkout uses "mini", link it to the project path
+# referenced by the Xcode project.
+if [ ! -d "${POLYFILLS_DIR}" ] && [ -d "${POLYFILLS_SUBMODULE}" ]; then
+    ln -s "${POLYFILLS_SUBMODULE}" "${POLYFILLS_DIR}"
 fi
 
 if [ ! -f "${POLYFILLS_ENTRY}" ]; then
     echo "ERROR: Polyfills dependency is missing: ${POLYFILLS_ENTRY}" >&2
+    echo "Expected submodule folder: ${POLYFILLS_SUBMODULE}" >&2
     exit 1
 fi
 
